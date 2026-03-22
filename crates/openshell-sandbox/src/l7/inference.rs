@@ -43,6 +43,14 @@ pub fn default_patterns() -> Vec<InferenceApiPattern> {
             protocol: "anthropic_messages".to_string(),
             kind: "messages".to_string(),
         },
+        // Ollama native API — used by OpenClaw's native Ollama handler
+        // to send requests with `think: false` for reasoning models.
+        InferenceApiPattern {
+            method: "POST".to_string(),
+            path_glob: "/api/chat".to_string(),
+            protocol: "ollama_chat".to_string(),
+            kind: "chat".to_string(),
+        },
         InferenceApiPattern {
             method: "GET".to_string(),
             path_glob: "/v1/models".to_string(),
@@ -360,6 +368,14 @@ mod tests {
         let result = detect_inference_pattern("GET", "/v1/models/gpt-4.1", &patterns);
         assert!(result.is_some());
         assert_eq!(result.unwrap().protocol, "model_discovery");
+    }
+
+    #[test]
+    fn detect_ollama_native_chat() {
+        let patterns = default_patterns();
+        let result = detect_inference_pattern("POST", "/api/chat", &patterns);
+        assert!(result.is_some());
+        assert_eq!(result.unwrap().protocol, "ollama_chat");
     }
 
     #[test]
